@@ -81,6 +81,10 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const COLOR_EN = { 'أحمر': 'Red', 'أزرق': 'Blue', 'أسود': 'Black', 'أصفر': 'Yellow', 'أوف وايت': 'Off-white', 'بني': 'Brown', 'بيج': 'Beige', 'خمري': 'Burgundy', 'ذهبي': 'Gold', 'رمادي': 'Grey', 'زيتي': 'Olive', 'فضي': 'Silver', 'كحلي': 'Navy', 'وردي': 'Pink' };
 const cname = (ar) => isAr() ? ar : (COLOR_EN[ar] || ar);
+const SIZE_EN = { 'مقاس واحد': 'One size' };
+const sname = (sz) => { const v = String(sz == null ? '' : sz); if (isAr()) return v; if (SIZE_EN[v]) return SIZE_EN[v]; return v.replace(/سنين|سنة/g, 'yrs').replace(/\s+/g, ' ').trim(); };
+const CITY_EN = { 'القاهرة': 'Cairo', 'الجيزة': 'Giza', 'الإسكندرية': 'Alexandria', 'المنصورة': 'Mansoura', 'أسيوط': 'Assiut' };
+const cityName = (ar) => { const v = String(ar == null ? '' : ar).trim(); return isAr() ? v : (CITY_EN[v] || v); };
 const money = (n) => (isAr() ? Number(n || 0).toLocaleString('en-US') + ' ج.م' : 'EGP ' + Number(n || 0).toLocaleString('en-US'));
 const num = (n) => Number(n || 0).toLocaleString('en-US');
 const dateFmt = (iso) => { if (!iso) return ''; const d = new Date(iso); return d.toLocaleDateString(isAr() ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
@@ -409,7 +413,7 @@ async function renderCatalog() {
   const title = q.q ? `"${esc(q.q)}"` : (cat ? nm(cat) : t('all'));
   const activeChips = [];
   if (q.brand) String(q.brand).split(',').forEach(bd => activeChips.push({ label: (S.boot.brands.find(x => x.slug === bd) || {}).name_ar || bd, k: 'brand' }));
-  if (q.size) String(q.size).split(',').forEach(s => activeChips.push({ label: (isAr() ? 'مقاس ' : 'Size ') + s, k: 'size' }));
+  if (q.size) String(q.size).split(',').forEach(s => activeChips.push({ label: (isAr() ? 'مقاس ' : 'Size ') + sname(s), k: 'size' }));
   if (q.color) activeChips.push({ label: q.color, k: 'color' });
   if (q.rating) activeChips.push({ label: (isAr() ? 'تقييم ' : 'Rating ') + q.rating + '+', k: 'rating' });
   if (q.in_stock) activeChips.push({ label: t('in_stock'), k: 'in_stock' });
@@ -442,7 +446,7 @@ async function renderCatalog() {
             ${data.facets.brands.slice(0, 9).map(bd => `<label class="check"><input type="checkbox" data-act="facet" data-k="brand" data-v="${bd.slug}" ${String(q.brand || '').split(',').includes(bd.slug) ? 'checked' : ''}><span>${esc(isAr() ? bd.name_ar : bd.name_en)}</span><span class="n">${bd.n}</span></label>`).join('')}
           </div>
           <div class="fgroup"><h4>${t('size')}</h4><div class="sizes">
-            ${data.facets.sizes.slice(0, 12).map(s => `<button class="size ${String(q.size || '').split(',').includes(s.size) ? 'on' : ''}" data-act="facet-toggle" data-k="size" data-v="${esc(s.size)}">${esc(s.size)}</button>`).join('')}
+            ${data.facets.sizes.slice(0, 12).map(s => `<button class="size ${String(q.size || '').split(',').includes(s.size) ? 'on' : ''}" data-act="facet-toggle" data-k="size" data-v="${esc(s.size)}">${esc(sname(s.size))}</button>`).join('')}
           </div></div>
           <div class="fgroup"><h4>${t('color')}</h4><div class="swatches">
             ${data.facets.colors.slice(0, 14).map(c => `<button class="swatch ${q.color === c.color_ar ? 'on' : ''}" title="${esc(cname(c.color_ar))}" style="background:${esc(c.color_hex)}" data-act="facet-set" data-k="color" data-v="${esc(c.color_ar)}"></button>`).join('')}
@@ -490,7 +494,7 @@ async function renderProduct(slug) {
           <span class="pdp-brand">${esc(nm(p.brand))}</span>
           <h1>${esc(nm(p))}</h1>
           <div class="pdp-rate">${stars(p.rating, p.rating_count)} <span>·</span> <span>${num(p.sold)} ${isAr() ? 'قطعة اتباعت' : 'sold'}</span></div>
-          ${p.seller ? `<div class="pdp-seller">${ico('shield')}<span>${isAr() ? 'بيعت بواسطة' : 'Sold by'} <b>${esc(isAr() ? p.seller.ar : p.seller.en)}</b> · ${esc(p.seller.city)} · ${p.seller.rating.toFixed(1)} ★ · ${num(p.seller.orders)} ${isAr() ? 'طلب' : 'orders'}</span></div>` : ''}
+          ${p.seller ? `<div class="pdp-seller">${ico('shield')}<span>${isAr() ? 'بيعت بواسطة' : 'Sold by'} <b>${esc(isAr() ? p.seller.ar : p.seller.en)}</b> · ${esc(cityName(p.seller.city))} · ${p.seller.rating.toFixed(1)} ★ · ${num(p.seller.orders)} ${isAr() ? 'طلب' : 'orders'}</span></div>` : ''}
           <div class="pdp-price">
             <span class="now">${money(p.price)}</span>
             ${p.compare_at_price ? `<span class="was">${money(p.compare_at_price)}</span><span class="save">${isAr() ? 'وفّر' : 'Save'} ${p.discount}%</span>` : ''}
@@ -501,7 +505,7 @@ async function renderProduct(slug) {
           </div>
           <div class="opt">
             <div class="lbl">${t('size')} <button class="clr" data-act="size-guide" style="color:var(--accent);font-size:12px">${t('size_guide')}</button></div>
-            <div class="sizes" id="sizes">${p.sizes.map(s => `<button class="size ${sizeStock(s) === 0 ? 'out' : ''}" data-act="size" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+            <div class="sizes" id="sizes">${p.sizes.map(s => `<button class="size ${sizeStock(s) === 0 ? 'out' : ''}" data-act="size" data-v="${esc(s)}">${esc(sname(s))}</button>`).join('')}</div>
           </div>
           <div class="opt">
             <div class="lbl">${t('qty')}</div>
@@ -608,7 +612,7 @@ function cartHTML(c) {
         ${c.items.map(it => `<div class="cart-item">
           <img class="im" src="${it.img}" alt="">
           <div><a class="nm" href="#/p/${it.slug}">${esc(it.name_ar)}</a>
-            <div class="vr"><span>${esc(it.brand_ar)}</span><span>·</span><span>${t('size')}: ${esc(it.size)}</span><span>·</span><span><i class="sw" style="background:${esc(it.color_hex)}"></i> ${esc(cname(it.color_ar))}</span></div>
+            <div class="vr"><span>${esc(it.brand_ar)}</span><span>·</span><span>${t('size')}: ${esc(sname(it.size))}</span><span>·</span><span><i class="sw" style="background:${esc(it.color_hex)}"></i> ${esc(cname(it.color_ar))}</span></div>
             <div class="qty"><button data-act="cart-qty" data-id="${it.id}" data-v="${it.quantity - 1}">−</button><span>${it.quantity}</span><button data-act="cart-qty" data-id="${it.id}" data-v="${it.quantity + 1}" ${it.quantity >= it.stock ? 'disabled' : ''}>+</button></div>
             ${it.quantity >= it.stock ? `<div class="muted" style="font-size:11.5px;margin-top:6px">${isAr() ? 'أقصى كمية متاحة' : 'Max available'}: ${it.stock}</div>` : ''}
           </div>
@@ -689,7 +693,7 @@ async function renderCheckout() {
         </div>
         <div class="block">
           <h3><span class="num">4</span> ${t('review_order')}</h3>
-          <div class="review-items">${c.items.map(it => `<div class="review-item"><img src="${it.img}" alt=""><div><b style="font-weight:500">${esc(it.name_ar)}</b><div class="muted">${esc(it.size)} · ${esc(cname(it.color_ar))}</div></div><span class="q">×${it.quantity}</span><b style="margin-inline-start:14px">${money(it.unit_price * it.quantity)}</b></div>`).join('')}</div>
+          <div class="review-items">${c.items.map(it => `<div class="review-item"><img src="${it.img}" alt=""><div><b style="font-weight:500">${esc(it.name_ar)}</b><div class="muted">${esc(sname(it.size))} · ${esc(cname(it.color_ar))}</div></div><span class="q">×${it.quantity}</span><b style="margin-inline-start:14px">${money(it.unit_price * it.quantity)}</b></div>`).join('')}</div>
           <div class="field full" style="margin-top:14px"><label>${t('order_note')}</label><textarea name="note"></textarea></div>
         </div>
       </form>
@@ -743,7 +747,7 @@ async function renderConfirm(number) {
     <div class="eta">${ico('truck')} ${t('eta')}: ${o ? dateFmt(o.eta_from) + ' – ' + dateFmt(o.eta_to) : ''}</div>
     <div class="card">
       <h3 style="font-size:15px;margin-bottom:14px">${t('order_details')}</h3>
-      ${o && o.items ? o.items.map(it => `<div class="review-item"><img src="${it.img}" alt=""><div><b style="font-weight:500">${esc(it.name_ar)}</b><div class="muted">${esc(it.size)} · ${esc(cname(it.color_ar))} ×${it.quantity}</div></div><b style="margin-inline-start:auto">${money(it.unit_price * it.quantity)}</b></div>`).join('') : ''}
+      ${o && o.items ? o.items.map(it => `<div class="review-item"><img src="${it.img}" alt=""><div><b style="font-weight:500">${esc(it.name_ar)}</b><div class="muted">${esc(sname(it.size))} · ${esc(cname(it.color_ar))} ×${it.quantity}</div></div><b style="margin-inline-start:auto">${money(it.unit_price * it.quantity)}</b></div>`).join('') : ''}
       <div class="kv" style="margin-top:12px"><span>${t('total')}</span><b>${o ? money(o.grand_total) : ''}</b></div>
       <div class="kv"><span>${t('pay_method')}</span><b>${o && o.payment_method === 'card' ? t('pay_card') : t('pay_cod')}</b></div>
     </div>
@@ -818,7 +822,7 @@ async function renderOrderDetail(number) {
     <div class="order-detail" style="padding-top:24px">
       <div>
         <div class="card-box"><h3>${t('order_items')}</h3>
-          ${d.items.map(it => `<div class="review-item"><img src="${it.image_url}" alt=""><div><b style="font-weight:500">${esc(it.product_name_ar)}</b><div class="muted">${esc(it.size)} · ${esc(cname(it.color_ar))} ×${it.quantity}</div></div><b style="margin-inline-start:auto">${money(it.line_total)}</b></div>`).join('')}
+          ${d.items.map(it => `<div class="review-item"><img src="${it.image_url}" alt=""><div><b style="font-weight:500">${esc(it.product_name_ar)}</b><div class="muted">${esc(sname(it.size))} · ${esc(cname(it.color_ar))} ×${it.quantity}</div></div><b style="margin-inline-start:auto">${money(it.line_total)}</b></div>`).join('')}
           <div class="kv" style="margin-top:14px"><span>${t('subtotal')}</span><b>${money(o.subtotal)}</b></div>
           ${o.discount_total ? `<div class="kv"><span>${t('discount')} ${o.promo_code ? '(' + esc(o.promo_code) + ')' : ''}</span><b>−${money(o.discount_total)}</b></div>` : ''}
           <div class="kv"><span>${t('shipping')}</span><b>${money(o.shipping_total)}</b></div>
@@ -920,7 +924,7 @@ async function adminDashboard() {
       <div class="chart">${s.by_month.map(m => `<div class="col"><span class="vl">${Math.round(m.revenue / 1000)}k</span><div class="bar" style="height:${Math.max(4, m.revenue / max * 100)}%"></div><span class="lb">${m.m}</span></div>`).join('')}</div>
     </div>
     <div class="panel"><h3>${t('low_stock')} <span>${s.low_stock.length}</span></h3>
-      ${s.low_stock.slice(0, 7).map(v => `<div class="low-item"><span>${esc(v.name_ar)}</span><span class="muted">${esc(v.size)}</span><b>${v.stock}</b><span class="bar"><i style="width:${Math.min(100, v.stock * 20)}%"></i></span></div>`).join('')}
+      ${s.low_stock.slice(0, 7).map(v => `<div class="low-item"><span>${esc(v.name_ar)}</span><span class="muted">${esc(sname(v.size))}</span><b>${v.stock}</b><span class="bar"><i style="width:${Math.min(100, v.stock * 20)}%"></i></span></div>`).join('')}
     </div>
   </div>
   <div class="admin-grid">
@@ -1021,7 +1025,7 @@ async function openQuickView(slug) {
   const stockOf = (sz, c) => p.variants.filter(v => v.size === sz && v.color_ar === c).reduce((a, v) => a + v.stock, 0);
   const el = modalShell('<div class="qv"></div>');
   const paint = () => {
-    const sizes = p.sizes.map(sz => `<button class="size ${stockOf(sz, color) === 0 ? 'out' : ''} ${sz === size ? 'on' : ''}" data-qv-size="${esc(sz)}">${esc(sz)}</button>`).join('');
+    const sizes = p.sizes.map(sz => `<button class="size ${stockOf(sz, color) === 0 ? 'out' : ''} ${sz === size ? 'on' : ''}" data-qv-size="${esc(sz)}">${esc(sname(sz))}</button>`).join('');
     el.querySelector('.qv').innerHTML = `
       <button class="close" data-close aria-label="close">${ico('close')}</button>
       <div class="qv-grid">
@@ -1351,7 +1355,7 @@ async function openProductDrawer(id) {
       <div class="field"><label>${t('featured')}</label><select id="d-feat"><option value="1" ${p.is_featured ? 'selected' : ''}>${isAr() ? 'مميز' : 'Featured'}</option><option value="0" ${!p.is_featured ? 'selected' : ''}>${isAr() ? 'عادي' : 'Normal'}</option></select></div>
     </div>
     <h3 style="font-size:14px;margin:20px 0 8px">${t('stock')}</h3>
-    <div>${d.variants.map(v => `<div class="var-row"><span>${esc(v.size)} · <i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${esc(v.color_hex)}"></i> ${esc(v.color_ar)}</span><input type="number" value="${v.stock}" data-vid="${v.id}"><span class="muted" style="font-size:11px">${esc(v.sku.slice(-10))}</span></div>`).join('')}</div>
+    <div>${d.variants.map(v => `<div class="var-row"><span>${esc(sname(v.size))} · <i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${esc(v.color_hex)}"></i> ${esc(v.color_ar)}</span><input type="number" value="${v.stock}" data-vid="${v.id}"><span class="muted" style="font-size:11px">${esc(v.sku.slice(-10))}</span></div>`).join('')}</div>
     <div style="display:flex;gap:10px;margin-top:18px"><button class="btn" data-act="save-product" data-id="${p.id}">${t('save')}</button><button class="btn ghost" data-act="close-modal">${isAr() ? 'إلغاء' : 'Cancel'}</button></div>
   </div>`;
   document.body.appendChild(el);
