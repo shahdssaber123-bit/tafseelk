@@ -273,12 +273,12 @@ function shell(inner, activeCat, opts = {}) {
 }
 
 // ---------------------------------------------------------------- pieces
-function productCard(p) {
+function productCard(p, eager) {
   const wishOn = S.wishlistIds && S.wishlistIds.has(p.id);
   return `<a class="p-card reveal" href="#/p/${p.slug}">
     <div class="thumb">
-      <img class="main" src="${p.image || 'img/placeholder.webp'}" alt="${esc(nm({ name_ar: p.name_ar, name_en: p.name_en }))}" loading="lazy">
-      ${p.image ? `<img class="alt" src="${p.image.replace('-1.webp', '-2.webp')}" alt="" loading="lazy">` : ''}
+      <img class="main" src="${p.image || 'img/placeholder.webp'}" alt="${esc(nm({ name_ar: p.name_ar, name_en: p.name_en }))}" loading="${eager ? 'eager' : 'lazy'}">
+      ${p.image ? `<img class="alt" src="${p.image.replace('-1.webp', '-2.webp')}" alt="" loading="${eager ? 'eager' : 'lazy'}">` : ''}
       <div class="badges">
         ${p.discount ? `<span class="badge sale">-${p.discount}%</span>` : ''}
         ${p.is_flash ? `<span class="badge">${isAr() ? 'عرض' : 'Deal'}</span>` : ''}
@@ -297,7 +297,7 @@ function productCard(p) {
     </div>
   </a>`;
 }
-const gridOf = (items) => `<div class="grid">${items.map(productCard).join('')}</div>`;
+const gridOf = (items, eager) => `<div class="grid">${items.map(p => productCard(p, eager)).join('')}</div>`;
 
 function crumbs(list) {
   return `<div class="container"><div class="crumbs">${list.map((x, i) => i ? `<span class="sep">/</span>${x.href ? `<a href="${x.href}">${esc(x.label)}</a>` : `<span>${esc(x.label)}</span>`}` : `<a href="#/">${t('home')}</a>`).join('')}</div></div>`;
@@ -359,15 +359,15 @@ async function renderHome() {
           <div class="cell"><b data-u="s">--</b><span>${isAr() ? 'ثانية' : 'sec'}</span></div>
         </div></div>
       </div>
-      <div class="grid">${h.flash.map(productCard).join('')}</div>
+      <div class="grid">${h.flash.slice(0, 4).map(p => productCard(p, true)).join('')}</div>
     </section>` : ''}
     <section class="section">
       <div class="section-head"><div><h2>${t('best')}</h2><div class="sub">${t('best_sub')}</div></div><a class="link" href="#/c/women?sort=popular">${t('see_all')} ${ico('arrow')}</a></div>
-      ${gridOf(h.best)}
+      ${gridOf(h.best, true)}
     </section>
     <section class="section">
       <div class="section-head"><div><h2>${t('newin')}</h2><div class="sub">${t('newin_sub')}</div></div><a class="link" href="#/c/women?sort=newest">${t('see_all')} ${ico('arrow')}</a></div>
-      ${gridOf(h.fresh)}
+      ${gridOf(h.fresh, true)}
     </section>
     <div class="split">
       <a class="editorial" href="#/c/men-jackets"><img src="img/ed-winter.webp" alt=""><div class="overlay"><h3>${t('ed1_title')}</h3><p>${t('ed1_sub')}</p><span class="link">${t('ed_link')} ${ico('arrow')}</span></div></a>
@@ -381,7 +381,7 @@ async function renderHome() {
     </section>
     <section class="section">
       <div class="section-head"><div><h2>${t('featured')}</h2><div class="sub">${t('featured_sub')}</div></div></div>
-      ${gridOf(h.featured)}
+      ${gridOf(h.featured, true)}
     </section>
     <div class="newsletter">
       <div><h3>${t('news_title')}</h3><p>${t('news_sub')}</p></div>
