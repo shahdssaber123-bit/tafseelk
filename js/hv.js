@@ -200,6 +200,7 @@
   };
 
   const film = () => {
+    if (global.HV_NO_FILM) return;
     const q = new URLSearchParams(location.search);
     if (!q.has('film')) return;
     document.body.classList.add('film');
