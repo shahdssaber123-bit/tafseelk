@@ -137,6 +137,7 @@ html[lang="en"] .tk-logo .word { font-family: var(--f-lat); font-size: 19px; let
   .tk-nav { gap: 12px; }
   .tk-nav .hide-sm { display: none; }
   .tk-logo .word { font-size: 22px; }
+  .tk-logo .sub { font-size: 6px; letter-spacing: .16em; white-space: nowrap; }
 }
 
 /* ============================================================ hero */
@@ -210,8 +211,8 @@ html[lang="ar"] .hero .hero-hint { font-family: var(--f-ar); font-size: 10px; le
 }
 .rail-item:hover, .rail-item:focus-visible, .rail-item.is-on { opacity: 1; }
 .hanger {
-  position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
-  width: 40%; height: 30px; color: #b9b6b1; pointer-events: none; z-index: 2;
+  position: absolute; top: -19px; left: 50%; transform: translateX(-50%);
+  width: clamp(26px, 3.4vw, 44px); height: auto; color: #b9b6b1; pointer-events: none; z-index: 2;
 }
 html[dir="rtl"] .hanger { transform: translateX(50%); }
 .rail-shot {
