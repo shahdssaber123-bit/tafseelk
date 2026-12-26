@@ -475,6 +475,7 @@ html[dir="rtl"] .pcard .hook { transform: translateX(50%); }
     };
     document.body.classList.add('film');
     try { localStorage.removeItem('tfk_fit'); } catch (e) {}
+    fit = null;
     paintFit();
     var dot = function (i) {
       var it = document.querySelector('.pitem.on');
