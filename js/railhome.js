@@ -140,21 +140,26 @@
 
     /* ------------------------------------------------------------- layout */
     function setHh() {
-      var st = R.el.stage;
-      if (!st) return;
-      var top = st.getBoundingClientRect().top + (global.scrollY || 0);
+      var j = R.el.journey;
+      if (!j) return;
+      /* measure from the journey itself, never from the sticky stage: once the
+         stage is stuck its rect.top is 0 and --hh would become the scroll offset */
+      var top = j.getBoundingClientRect().top + (global.scrollY || 0);
       R.el.journey.style.setProperty('--hh', Math.max(0, Math.round(top)) + 'px');
     }
 
     function fit() { setHh(); }
 
-    function measure() {
+    var lastVW = -1;
+    function measure(force) {
       var first = items[0];
       if (!first) return;
+      if (!force && step > 4 && global.innerWidth === lastVW) return;
       var wf = first.offsetWidth || first.getBoundingClientRect().width || 0;
       if (!(wf > 4)) return;
       step = wf * 0.82;
       total = Math.max(step * nodes.length, step * 4);
+      lastVW = global.innerWidth;
     }
 
     function wrap(v) {
@@ -165,7 +170,7 @@
     }
 
     function layout() {
-      if (!(step > 4) || !isFinite(cam)) { measure(); return; }
+      if (!(step > 4) || !isFinite(cam)) { measure(true); return; }
       var wf = step / 0.82;
       var best = null, bestD = Infinity;
       for (var i = 0; i < nodes.length; i++) {
@@ -423,6 +428,7 @@
       layout();
     }
     R.filmAt = filmAt;
+    R.state = function () { return { step: step, total: total, cam: cam, camTarget: camTarget, wf0: (items[0] ? items[0].offsetWidth : 0), rect0: (items[0] ? items[0].getBoundingClientRect().width : 0), n: nodes.length, vw: global.innerWidth }; };
 
     /* ---------------------------------------------------------------- boot */
     var picks = opts.picks;
@@ -457,6 +463,7 @@
     }
     R.destroy = function () { running = false; cancelAnimationFrame(raf); };
     if (new URLSearchParams(global.location.search).has('film')) film();
+    RailHome.__last = R;
     return R;
   }
 
