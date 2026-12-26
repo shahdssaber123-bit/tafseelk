@@ -198,7 +198,7 @@ html[lang="ar"] .hero .hero-hint { font-family: var(--f-ar); font-size: 10px; le
   display: flex; align-items: flex-start; gap: clamp(4px, 1.2vw, 22px);
   overflow-x: auto; overflow-y: hidden;
   scroll-snap-type: x proximity; scrollbar-width: none;
-  padding: 0 clamp(6px, 2vw, 26px) 8px;
+  padding: clamp(20px, 2.6vw, 30px) clamp(6px, 2vw, 26px) 8px;
   cursor: grab; touch-action: pan-x; -webkit-overflow-scrolling: touch;
 }
 .rail-track::-webkit-scrollbar { display: none; }
@@ -207,11 +207,11 @@ html[lang="ar"] .hero .hero-hint { font-family: var(--f-ar); font-size: 10px; le
 .rail-item {
   position: relative; flex: 0 0 clamp(128px, 15vw, 226px);
   scroll-snap-align: center; text-decoration: none; color: var(--ink);
-  padding-top: 8px; opacity: .76; transition: opacity .35s ease;
+  padding-top: 0; opacity: .76; transition: opacity .35s ease;
 }
 .rail-item:hover, .rail-item:focus-visible, .rail-item.is-on { opacity: 1; }
 .hanger {
-  position: absolute; top: -19px; left: 50%; transform: translateX(-50%);
+  position: absolute; top: calc(-1 * clamp(17px, 2.4vw, 26px)); left: 50%; transform: translateX(-50%);
   width: clamp(26px, 3.4vw, 44px); height: auto; color: #b9b6b1; pointer-events: none; z-index: 2;
 }
 html[dir="rtl"] .hanger { transform: translateX(50%); }
@@ -511,7 +511,9 @@ html[lang="ar"] .foot-base { font-family: var(--f-ar); font-size: 10px; letter-s
   mask-image: radial-gradient(ellipse 66% 82% at 50% 42%, #000 52%, rgba(0,0,0,.55) 76%, transparent 100%);
 }
 /* ---------- quiet the assistant bubble on the storefront ---------- */
-#assistant-fab, .assistant-fab, .asst-fab { bottom: 18px !important; inset-inline-end: 18px !important; width: 44px !important; height: 44px !important; }
+#assistant-fab, .assistant-fab, .asst-fab, #as-fab, .as-fab { bottom: 18px !important; inset-inline-end: 18px !important; width: 44px !important; height: 44px !important; }
+.as-fab svg, #as-fab svg { width: 18px !important; height: 18px !important; }
+.as-panel { border-radius: 16px !important; }
 .asst-hint, .assistant-hint, .asst-bubble { display: none !important; }
 
 /* app.css laid .gallery out as a thumbnail grid; the new PDP is one big shot */
