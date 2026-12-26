@@ -14,7 +14,7 @@
   background: #fff;
 }
 @media (max-width: 720px) {
-  .rh { --gh: clamp(220px, 40svh, 380px); --wf: min(calc(var(--gh) / 1.28), 66vw); }
+  .rh { --gh: clamp(220px, 40svh, 380px); --wf: min(calc(var(--gh) / 1.28), 50vw); }
 }
 
 .rh-stage {
@@ -75,7 +75,7 @@
 .rh-rod::before { left: -1px; }
 .rh-rod::after { right: -1px; }
 
-.rh-vp { position: relative; width: 100%; flex: 1 1 auto; min-height: 120px; margin-top: -2px; }
+.rh-vp { position: relative; width: 100%; flex: 1 1 auto; min-height: 120px; margin-top: 10px; padding-top: 30px; }
 
 .rh-item {
   position: absolute; top: 0; left: 50%; height: 100%; width: auto; aspect-ratio: 3 / 4;
@@ -99,7 +99,7 @@
   position: absolute; top: 0; left: 50%; z-index: 4; pointer-events: none;
   display: flex; flex-direction: column; align-items: center;
   transform-origin: 50% 0;
-  margin-left: calc(var(--side, 1) * 36%);
+  margin-left: calc(var(--side, 1) * 52%);
 }
 .rh-tag .thread { width: 1px; height: clamp(20px, 3.4vh, 34px); background: linear-gradient(#cdcac5, #e8e5e0); }
 .rh-tag .paper {

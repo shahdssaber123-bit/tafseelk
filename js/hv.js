@@ -62,18 +62,18 @@
   const header = (opts) => {
     const o = opts || {};
     const nav = [
-      ['الكتالوج', 'index.html#/s'], ['نسائي', 'index.html#/c/women'], ['رجالي', 'index.html#/c/men'],
-      ['أطفال', 'index.html#/c/kids'], ['عن تفصيلك', 'index.html#/page/about']
+      ['الكتالوج', 'app.html#/s'], ['نسائي', 'app.html#/c/women'], ['رجالي', 'app.html#/c/men'],
+      ['أطفال', 'app.html#/c/kids'], ['عن تفصيلك', 'app.html#/page/about']
     ].map(([t, h]) => `<a href="${h}"${o.active === t ? ' style="color:var(--ink)"' : ''}>${t}</a>`).join('');
     const n = cartCount();
     return `<header class="vhead"><div class="wrap vhead-in">
       <nav class="vnav">${nav}</nav>
       <a class="vlogo" href="index.html" aria-label="تفصيلك"><span class="word">تفصيلك</span><span class="sub">EGYPT · SINCE 2026</span></a>
       <div class="vtools">
-        <a class="vtool" href="index.html#/s" aria-label="بحث">${ico.search}</a>
-        <a class="vtool" href="index.html#/account" aria-label="حسابي">${ico.user}</a>
-        <a class="vtool" href="index.html#/account/wishlist" aria-label="المفضلة">${ico.heart}</a>
-        <a class="vtool" href="index.html#/cart" aria-label="السلة">${ico.bag}<span class="n" id="hvCart" ${n ? '' : 'hidden'}>${n || 0}</span></a>
+        <a class="vtool" href="app.html#/s" aria-label="بحث">${ico.search}</a>
+        <a class="vtool" href="app.html#/account" aria-label="حسابي">${ico.user}</a>
+        <a class="vtool" href="app.html#/account/wishlist" aria-label="المفضلة">${ico.heart}</a>
+        <a class="vtool" href="app.html#/cart" aria-label="السلة">${ico.bag}<span class="n" id="hvCart" ${n ? '' : 'hidden'}>${n || 0}</span></a>
       </div>
     </div></header>`;
   };
@@ -90,15 +90,15 @@
       <span class="word">تفصيلك</span>
       <span>© ٢٠٢٦ تفصيلك — ملابس مصرية بمعايير عالمية</span>
       <span style="display:flex;gap:16px">
-        <a href="index.html#/page/shipping">الشحن والاسترجاع</a>
-        <a href="index.html#/page/sizes">دليل المقاسات</a>
-        <a href="index.html#/page/about">عن تفصيلك</a>
+        <a href="app.html#/page/shipping">الشحن والاسترجاع</a>
+        <a href="app.html#/page/sizes">دليل المقاسات</a>
+        <a href="app.html#/page/about">عن تفصيلك</a>
       </span>
     </div></footer>`;
 
   /* ------------------------------------------------------------------- rail */
   const railItem = (p, i) => `
-    <a class="rail-item${i === 0 ? ' on' : ''}" href="index.html#/p/${esc(p.slug)}" data-i="${i}" style="--sd:${(i * .37).toFixed(2)}s;--sw:${(6.2 + (i % 4) * .8).toFixed(1)}s;--amp:${(.55 + (i % 3) * .18).toFixed(2)}deg">
+    <a class="rail-item${i === 0 ? ' on' : ''}" href="app.html#/p/${esc(p.slug)}" data-i="${i}" style="--sd:${(i * .37).toFixed(2)}s;--sw:${(6.2 + (i % 4) * .8).toFixed(1)}s;--amp:${(.55 + (i % 3) * .18).toFixed(2)}deg">
       ${HANGER}
       <span class="sway"><span class="sway-in">
         <img class="rail-shot" src="${esc(p.rail)}" alt="${esc(p.name)}" loading="${i < 5 ? 'eager' : 'lazy'}"
@@ -118,7 +118,7 @@
     const o = opt || {};
     const off = p.cmp && p.cmp > p.price ? Math.round((1 - p.price / p.cmp) * 100) : 0;
     const ratio = o.ratio || '3 / 4';
-    return `<a class="tile" href="index.html#/p/${esc(p.slug)}" data-rv style="--d:${(i % 4) * .08}s">
+    return `<a class="tile" href="app.html#/p/${esc(p.slug)}" data-rv style="--d:${(i % 4) * .08}s">
       <span class="ph" style="aspect-ratio:${ratio}">
         ${off ? `<span class="tag red">−${off}%</span>` : (o.tag ? `<span class="tag">${esc(o.tag)}</span>` : '')}
         <img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">

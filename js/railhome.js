@@ -178,7 +178,7 @@
         var dx = wrap(i * step - cam);
         var at = Math.abs(dx) / step;
         var s = 1 / (1 + at * 0.42);
-        var ty = at < 0.5 ? -6 + at * 12 : at * 14 - 3;
+        var ty = Math.max(0, at < 0.5 ? -6 + at * 12 : at * 14 - 3);
         node.style.transform = 'translate3d(calc(-50% + ' + dx.toFixed(2) + 'px), ' + ty.toFixed(2) + 'px, 0) scale(' + s.toFixed(3) + ')';
         node.style.opacity = String(Math.max(0.88, 1 - at * 0.08).toFixed(3));
         node.style.zIndex = String(400 - Math.round(at * 40));
@@ -307,7 +307,7 @@
       return totalH > 0 ? Math.min(1, Math.max(0, -r.top / totalH)) : 0;
     }
 
-    var frameNo = 0, lastH = -1, lastCopyH = -1;
+    var frameNo = 0, lastH = -1, lastCopyH = -1, frozenP = null;
 
     function loop() {
       raf = global.requestAnimationFrame(loop);
@@ -323,7 +323,7 @@
       }
       var p = progress();
       var idle = reduced() ? 0 : Math.sin(performance.now() / 2400) * 7;
-      camTarget = p * total + drag + idle;
+      camTarget = (frozenP !== null ? frozenP : p) * total + (frozenP !== null ? 0 : drag + idle);
       cam += (camTarget - cam) * 0.16;
       if (!reduced()) { drag += dragVel; dragVel *= 0.9; if (Math.abs(dragVel) < 0.02) dragVel = 0; }
       var nowFaded = p > 0.045;
@@ -449,6 +449,18 @@
       }, 350);
     }
 
+    if (qp.has('cam')) {
+      frozenP = Math.max(0, Math.min(1, Number(qp.get('cam')) || 0));
+      document.body.classList.add('film');
+      var ivc = setInterval(function () {
+        if (document.querySelector('.rh-item')) {
+          clearInterval(ivc);
+          faded = frozenP > 0.045;
+          R.el.copy.classList.toggle('faded', faded);
+          cam = frozenP * total; layout();
+        }
+      }, 40);
+    }
     if (qp.has('t')) {
       var tMs = Number(qp.get('t')) || 0;
       var tries = 0;
