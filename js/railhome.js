@@ -151,7 +151,7 @@
     function measure() {
       var first = items[0];
       if (!first) return;
-      var wf = first.getBoundingClientRect().width || first.offsetWidth || 0;
+      var wf = first.offsetWidth || first.getBoundingClientRect().width || 0;
       if (!(wf > 4)) return;
       step = wf * 0.82;
       total = Math.max(step * nodes.length, step * 4);
@@ -172,10 +172,10 @@
         var node = nodes[i];
         var dx = wrap(i * step - cam);
         var at = Math.abs(dx) / step;
-        var s = 1 / (1 + at * 0.92);
+        var s = 1 / (1 + at * 0.42);
         var ty = at < 0.5 ? -6 + at * 12 : at * 14 - 3;
         node.style.transform = 'translate3d(calc(-50% + ' + dx.toFixed(2) + 'px), ' + ty.toFixed(2) + 'px, 0) scale(' + s.toFixed(3) + ')';
-        node.style.opacity = String(Math.max(0.62, 1 - at * 0.2).toFixed(3));
+        node.style.opacity = String(Math.max(0.88, 1 - at * 0.08).toFixed(3));
         node.style.zIndex = String(400 - Math.round(at * 40));
         if (node.classList.contains('rh-item')) {
           var tag = node.querySelector('.rh-tag');
@@ -390,6 +390,40 @@
       at(13000, function () { scrollTo(1, 5200); });
     }
 
+
+    /* deterministic film frame: ?t=<ms> renders the exact state at that moment */
+    function filmAt(t) {
+      document.body.classList.add('film');
+      try { global.localStorage.removeItem('tfk_fit'); } catch (e) {}
+      fit2 = null; paintFit();
+      var ease = function (k) { return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; };
+      var totalH = R.el.journey.offsetHeight - global.innerHeight;
+      var s = 0;
+      if (t >= 7400) s = 0.55 * ease(Math.min(1, (t - 7400) / 5000));
+      if (t >= 12400) s = 0.55;
+      if (t >= 13000) s = 0.55 + 0.45 * ease(Math.min(1, (t - 13000) / 5200));
+      global.scrollTo(0, s * totalH);
+      var dots = R.el.dots.querySelectorAll('button');
+      var ci = (t >= 1600 && t < 3000) ? 1 : 0;
+      if (dots[ci]) dots[ci].click();
+      if (t >= 4200 && t < 6000) {
+        R.el.sheet.classList.add('open');
+        if (t >= 4850) { root.querySelector('#rhH').value = '176'; root.querySelector('#rhW').value = '78'; }
+      } else if (t >= 6000) {
+        fit2 = { h: 176, w: 78, size: sizeFromFit(176, 78) };
+        try { global.localStorage.setItem('tfk_fit', JSON.stringify(fit2)); } catch (e) {}
+        paintFit();
+      }
+      measure();
+      var p2 = progress();
+      camTarget = p2 * total + drag; cam = camTarget;
+      var f2 = p2 > 0.045;
+      faded = f2; R.el.copy.classList.toggle('faded', f2);
+      R.el.prog.style.width = (10 + p2 * 90).toFixed(1) + '%';
+      layout();
+    }
+    R.filmAt = filmAt;
+
     /* ---------------------------------------------------------------- boot */
     var picks = opts.picks;
     if (picks) {
@@ -407,6 +441,19 @@
         var totalH = R.el.journey.offsetHeight - global.innerHeight;
         global.scrollTo(0, Number(qp.get('p')) * totalH);
       }, 350);
+    }
+
+    if (qp.has('t')) {
+      var tMs = Number(qp.get('t')) || 0;
+      var tries = 0;
+      var iv = setInterval(function () {
+        tries++;
+        if (document.querySelector('.rh-item') || tries > 80) {
+          clearInterval(iv);
+          filmAt(tMs);
+          document.documentElement.setAttribute('data-t', String(tMs));
+        }
+      }, 40);
     }
     R.destroy = function () { running = false; cancelAnimationFrame(raf); };
     if (new URLSearchParams(global.location.search).has('film')) film();
